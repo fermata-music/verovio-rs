@@ -91,6 +91,16 @@ fn main() {
         .warnings(false) // upstream Verovio has unused-parameter warnings; not ours to fix
         .flag_if_supported("-fvisibility=hidden")
         .flag_if_supported("-fvisibility-inlines-hidden");
+    // No fused multiply-add: clang contracts `a*b+c` by default where the
+    // target has the instruction (arm64), which rounds once instead of
+    // twice and moves a coordinate's last digit away from what x86-64 and
+    // WebAssembly builds of the same sources give. MSVC takes `/fp:precise`
+    // (its default) with contraction off; named so that it stays so.
+    if target_env == "msvc" {
+        verovio_build.flag_if_supported("/fp:precise");
+    } else {
+        verovio_build.flag_if_supported("-ffp-contract=off");
+    }
 
     // MSVC: enable C++ exception handling (Verovio uses try/catch).
     // On Windows, vrv.cpp skips `#include "git_commit.h"` and unconditionally
@@ -98,6 +108,9 @@ fn main() {
     // guard, and pass /DGIT_COMMIT="" so the guard sees it already defined.
     if target_env == "msvc" {
         verovio_build.flag("/EHsc");
+        // humlib.cpp has more sections than a plain COFF object holds
+        // (C1128); Verovio's own CMake passes this too.
+        verovio_build.flag("/bigobj");
         verovio_build.define("GIT_COMMIT", r#""""#);
     }
     if windows {
@@ -146,6 +159,9 @@ fn main() {
         .file("src/vrv_bridge.cpp")
         .std("c++20")
         .warnings(false);
+    if target_env != "msvc" {
+        bridge_build.flag_if_supported("-ffp-contract=off");
+    }
     for dir in &include_dirs {
         bridge_build.include(dir);
     }

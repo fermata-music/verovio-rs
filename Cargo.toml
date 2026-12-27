@@ -15,7 +15,7 @@ categories = ["multimedia", "rendering"]
 [workspace.dependencies]
 cxx = "1.0"
 cxx-build = "1.0"
-cc = "1.2"
+cc = { version = "1.2", features = ["parallel"] }
 include_dir = "0.7"
 tempfile = "3.10"
 serde = { version = "1.0", features = ["derive"] }
