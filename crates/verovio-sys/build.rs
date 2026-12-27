@@ -1,6 +1,12 @@
 use std::path::{Path, PathBuf};
 
 fn main() {
+    // The TARGET's, not the host's: `cfg!` in a build script is the host's.
+    let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    let target_env = std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
+    let target_vendor = std::env::var("CARGO_CFG_TARGET_VENDOR").unwrap_or_default();
+    let windows = target_os == "windows";
+    let android = target_os == "android";
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let verovio_src = manifest_dir.join("vendor/verovio");
 
@@ -51,7 +57,7 @@ fn main() {
 
     // Windows: Verovio ships POSIX shims (dirent.h, gettimeofday) under
     // include/win32 — mirrors upstream cmake's `include_directories(../include/win32)`.
-    if cfg!(target_os = "windows") {
+    if windows {
         include_dirs.push(verovio_src.join("include/win32"));
     }
 
@@ -90,11 +96,11 @@ fn main() {
     // On Windows, vrv.cpp skips `#include "git_commit.h"` and unconditionally
     // `#define GIT_COMMIT "[undefined]"`. We patch a copy to add a #ifndef
     // guard, and pass /DGIT_COMMIT="" so the guard sees it already defined.
-    if cfg!(target_env = "msvc") {
+    if target_env == "msvc" {
         verovio_build.flag("/EHsc");
         verovio_build.define("GIT_COMMIT", r#""""#);
     }
-    if cfg!(target_os = "windows") {
+    if windows {
         let original = verovio_src.join("src/vrv.cpp");
         let patched = out_dir.join("vrv_patched.cpp");
         let src = std::fs::read_to_string(&original).expect("read vrv.cpp");
@@ -124,9 +130,14 @@ fn main() {
         "libmei/dist",
         "libmei/addons",
     ] {
-        add_cpp_sources(&mut verovio_build, &verovio_src.join(sub));
+        add_cpp_sources(&mut verovio_build, &verovio_src.join(sub), windows);
     }
 
+    if android {
+        // The NDK's static libc++, named below; not cc's default c++_shared,
+        // which would be one more file in the APK.
+        verovio_build.cpp_link_stdlib(None);
+    }
     verovio_build.compile("verovio"); // produces libverovio.a, emits rustc-link-lib=static=verovio
 
     // Compile the cxx bridge + our shim against the same include layout.
@@ -140,6 +151,9 @@ fn main() {
     }
     for f in &sanitizer_flags {
         bridge_build.flag(f);
+    }
+    if android {
+        bridge_build.cpp_link_stdlib(None);
     }
     bridge_build.compile("verovio_bridge");
 
@@ -165,10 +179,13 @@ fn main() {
     println!("cargo:sanitizer={sanitizer_mode}");
 
     // C++ runtime. MSVC links the CRT automatically; mingw uses stdc++.
-    if cfg!(target_os = "macos") {
+    if target_vendor == "apple" {
         println!("cargo:rustc-link-lib=dylib=c++");
-    } else if cfg!(target_os = "windows") {
-        if cfg!(target_env = "gnu") {
+    } else if android {
+        println!("cargo:rustc-link-lib=c++_static");
+        println!("cargo:rustc-link-lib=c++abi");
+    } else if windows {
+        if target_env == "gnu" {
             println!("cargo:rustc-link-lib=dylib=stdc++");
         }
         // MSVC: runtime linked automatically by the compiler driver.
@@ -209,7 +226,7 @@ fn emit_libstdcxx_rpath_for_own_tests() {
     }
 }
 
-fn add_cpp_sources(build: &mut cc::Build, dir: &Path) {
+fn add_cpp_sources(build: &mut cc::Build, dir: &Path, windows: bool) {
     for entry in std::fs::read_dir(dir)
         .unwrap_or_else(|e| panic!("read_dir({}) failed: {}", dir.display(), e))
     {
@@ -218,7 +235,7 @@ fn add_cpp_sources(build: &mut cc::Build, dir: &Path) {
         // jsonxx upstream uses .cc; everything else is .cpp.
         if matches!(ext, Some("cpp") | Some("cc")) {
             // On Windows, vrv.cpp is compiled from a patched copy in OUT_DIR.
-            if cfg!(target_os = "windows") && path.file_name().is_some_and(|n| n == "vrv.cpp") {
+            if windows && path.file_name().is_some_and(|n| n == "vrv.cpp") {
                 continue;
             }
             build.file(&path);
