@@ -63,6 +63,10 @@ verovio-sys  = { git = "https://github.com/imedwei/verovio-rs", rev = "<commit>"
 verovio-data = { git = "https://github.com/imedwei/verovio-rs", rev = "<commit>" }
 ```
 
+Cargo fetches the Verovio submodule with the crate (seen with cargo 1.100
+and `net.git-fetch-with-cli = true`: "Updating git submodule"), so the
+section "Why not `cargo add --git`?" below does not hold for this use.
+
 On Android set `TMPDIR` to a folder the app can write (its cache folder)
 before the first `Toolkit::new()`: the bundled `data/` is unpacked there.
 
