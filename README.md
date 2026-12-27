@@ -6,6 +6,11 @@
 [![License: LGPL-3.0-or-later](https://img.shields.io/badge/License-LGPL%20v3%2B-blue.svg)](LICENSE)
 [![Verovio version](https://img.shields.io/badge/Verovio-6.2.1-informational)](https://github.com/rism-digital/verovio/releases/tag/version-6.2.1)
 
+> **This is a fork** of [ro-ag/verovio-rs](https://github.com/ro-ag/verovio-rs)
+> at `v0.3.6`, kept for [Fermata](https://github.com/imedwei/fermata). It is
+> not published on crates.io. What differs from upstream is listed under
+> [Changes in this fork](#changes-in-this-fork).
+
 Safe Rust bindings to [Verovio](https://www.verovio.org/), RISM's C++
 music notation engraving library. Loads MusicXML / MEI / Humdrum / ABC /
 PAE; renders SVG / PNG / single- and multi-page PDF; produces SMF MIDI
@@ -26,6 +31,40 @@ and score metadata for syncing UI to playback.
 | `verovio`        | Safe wrapper. The crate you depend on.                        |
 | `verovio-sys`    | `cxx::bridge` plus the C++ build of vendored Verovio sources. |
 | `verovio-data`   | Bundled SMuFL fonts + resource files (Bravura, Leipzig, …).   |
+
+## Changes in this fork
+
+Stated here as LGPL-3.0 asks of a modified version. Changed from
+`ro-ag/verovio-rs` `v0.3.6` (commit `d9151a9`), December 2026:
+
+- **The vendored Verovio is not RISM's release.** The submodule
+  `crates/verovio-sys/vendor/verovio` points at
+  [imedwei/verovio](https://github.com/imedwei/verovio), tag
+  `fermata-6.2.0-6` (commit `c3db732235a94a651aa4c7c87e64434b14c8da06`):
+  Verovio 6.2.0 with Fermata's layout fixes, in place of
+  `rism-digital/verovio` `version-6.2.1`. Its changes are that
+  repository's history. `verovio-data` bundles the same commit's `data/`.
+  `Toolkit::version()` answers `6.2.0`.
+- **`verovio-sys/build.rs` asks about the target, not the host**
+  (`CARGO_CFG_TARGET_OS`, `_ENV`, `_VENDOR` in place of `cfg!`), so the
+  crate cross-compiles: from Windows for Android, for one. Android links
+  the NDK's static `c++_static` and `c++abi`; every Apple target links
+  `c++`.
+- **The C++ compiles on several cores** (`cc`'s `parallel` feature).
+- **No fused multiply-add** (`-ffp-contract=off`; `/fp:precise` for MSVC),
+  so arm64 rounds as x86-64 and WebAssembly do.
+
+To use it, name the three crates by revision:
+
+```toml
+[patch.crates-io]
+verovio      = { git = "https://github.com/imedwei/verovio-rs", rev = "<commit>" }
+verovio-sys  = { git = "https://github.com/imedwei/verovio-rs", rev = "<commit>" }
+verovio-data = { git = "https://github.com/imedwei/verovio-rs", rev = "<commit>" }
+```
+
+On Android set `TMPDIR` to a folder the app can write (its cache folder)
+before the first `Toolkit::new()`: the bundled `data/` is unpacked there.
 
 ## Using verovio-rs in your project
 

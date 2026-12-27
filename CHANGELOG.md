@@ -8,6 +8,21 @@ Until 1.0, every minor bump (0.x → 0.y) may carry breaking API changes.
 
 ## [Unreleased]
 
+Fermata's fork (not published on crates.io); see README, "Changes in this fork".
+
+### Changed
+
+- The vendored Verovio is `imedwei/verovio` at tag `fermata-6.2.0-6`
+  (commit `c3db732`): Verovio 6.2.0 with Fermata's layout fixes, in place
+  of `rism-digital/verovio` `version-6.2.1`. `verovio-data` bundles that
+  commit's `data/`.
+- `verovio-sys/build.rs` reads `CARGO_CFG_TARGET_OS`, `_ENV` and `_VENDOR`
+  in place of `cfg!`, which in a build script describes the host. Android
+  links the NDK's `c++_static` and `c++abi`; Apple targets link `c++`.
+- The C++ compiles on several cores (`cc`'s `parallel` feature).
+- MSVC is passed `/bigobj` (`humlib.cpp` otherwise fails with C1128).
+- No fused multiply-add: `-ffp-contract=off`, and `/fp:precise` for MSVC.
+
 ## [0.3.6] — 2026-07-08
 
 ### Fixed

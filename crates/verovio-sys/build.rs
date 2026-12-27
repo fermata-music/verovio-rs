@@ -23,7 +23,7 @@ fn main() {
     // writes a header that appends `-<short-sha>` to `Toolkit::GetVersion()`;
     // since we pin Verovio by tag, the hash adds no information for our
     // users — leaving GIT_COMMIT empty makes `tk.version()` return a clean
-    // `"6.2.1"` instead of `"6.2.1[verovio-rs]"` or `"6.2.1-8d42439dc"`.
+    // `"6.2.0"` instead of `"6.2.0[verovio-rs]"` or `"6.2.0-c3db732"`.
     //
     // On Windows, vrv.cpp unconditionally `#define GIT_COMMIT "[undefined]"`
     // without an `#ifndef` guard, so the header alone isn't enough. We define
