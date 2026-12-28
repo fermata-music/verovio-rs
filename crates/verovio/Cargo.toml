@@ -12,6 +12,10 @@ categories.workspace = true
 readme = "../../README.md"
 
 [features]
+default = ["humdrum"]
+# Humdrum input. Off (`default-features = false`), Verovio is built with
+# `NO_HUMDRUM_SUPPORT`: about 5 MB smaller, Humdrum input refused.
+humdrum = ["verovio-sys/humdrum"]
 # Forward sanitizer features to verovio-sys so a workspace-level
 # `cargo test -p verovio --features sanitize` actually instruments the C++.
 sanitize = ["verovio-sys/sanitize"]
@@ -36,7 +40,7 @@ audio = ["dep:rustysynth"]
 live-audio = ["audio", "dep:cpal"]
 
 [dependencies]
-verovio-sys = { path = "../verovio-sys", version = "0.3.6" }
+verovio-sys = { path = "../verovio-sys", version = "0.3.6", default-features = false }
 verovio-data = { path = "../verovio-data", version = "0.3.6" }
 cxx.workspace = true
 tempfile.workspace = true

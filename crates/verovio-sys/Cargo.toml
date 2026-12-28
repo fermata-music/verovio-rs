@@ -13,6 +13,11 @@ readme = "../../README.md"
 links = "verovio"
 
 [features]
+default = ["humdrum"]
+# Humdrum input (humlib, `src/hum`). Turn it off (`default-features =
+# false`) for a library about 5 MB smaller that reads no Humdrum:
+# Verovio's `NO_HUMDRUM_SUPPORT`.
+humdrum = []
 # Build Verovio + the cxx bridge with AddressSanitizer + UBSan + LeakSan
 # (LSan rides with ASan). Linker flags are emitted for verovio-sys's own
 # benchmarks/binaries/tests; the verovio safe-wrapper crate forwards via

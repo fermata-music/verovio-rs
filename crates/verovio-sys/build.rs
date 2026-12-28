@@ -7,7 +7,6 @@ fn main() {
     let target_vendor = std::env::var("CARGO_CFG_TARGET_VENDOR").unwrap_or_default();
     let windows = target_os == "windows";
     let android = target_os == "android";
-    let phone = android || target_os == "ios";
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let verovio_src = manifest_dir.join("vendor/verovio");
 
@@ -134,10 +133,11 @@ fn main() {
         verovio_build.include(dir);
     }
 
-    // No Humdrum on a phone (Android, iOS): its reader is 5 MB of the
-    // library and nothing there is given Humdrum, as Verovio's own web
-    // toolkit can be built without it (`NO_HUMDRUM_SUPPORT`).
-    let humdrum = !phone;
+    // Feature `humdrum` (on by default). Off, Verovio is built with
+    // `NO_HUMDRUM_SUPPORT` and without `src/hum`, as its own CMake does
+    // with `-DNO_HUMDRUM_SUPPORT=ON`: about 5 MB less in the library,
+    // and Humdrum input is refused.
+    let humdrum = std::env::var_os("CARGO_FEATURE_HUMDRUM").is_some();
     if !humdrum {
         verovio_build.define("NO_HUMDRUM_SUPPORT", None);
     }
