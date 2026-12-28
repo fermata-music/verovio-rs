@@ -7,6 +7,7 @@ fn main() {
     let target_vendor = std::env::var("CARGO_CFG_TARGET_VENDOR").unwrap_or_default();
     let windows = target_os == "windows";
     let android = target_os == "android";
+    let phone = android || target_os == "ios";
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let verovio_src = manifest_dir.join("vendor/verovio");
 
@@ -133,6 +134,13 @@ fn main() {
         verovio_build.include(dir);
     }
 
+    // No Humdrum on a phone (Android, iOS): its reader is 5 MB of the
+    // library and nothing there is given Humdrum, as Verovio's own web
+    // toolkit can be built without it (`NO_HUMDRUM_SUPPORT`).
+    let humdrum = !phone;
+    if !humdrum {
+        verovio_build.define("NO_HUMDRUM_SUPPORT", None);
+    }
     for sub in [
         "src",
         "src/crc",
@@ -143,6 +151,9 @@ fn main() {
         "libmei/dist",
         "libmei/addons",
     ] {
+        if sub == "src/hum" && !humdrum {
+            continue;
+        }
         add_cpp_sources(&mut verovio_build, &verovio_src.join(sub), windows);
     }
 
@@ -161,6 +172,9 @@ fn main() {
         .warnings(false);
     if target_env != "msvc" {
         bridge_build.flag_if_supported("-ffp-contract=off");
+    }
+    if !humdrum {
+        bridge_build.define("NO_HUMDRUM_SUPPORT", None);
     }
     for dir in &include_dirs {
         bridge_build.include(dir);
