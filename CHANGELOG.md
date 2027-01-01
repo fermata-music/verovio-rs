@@ -12,10 +12,10 @@ Fermata's fork (not published on crates.io); see README, "Changes in this fork".
 
 ### Changed
 
-- The vendored Verovio is `imedwei/verovio` at tag `fermata-6.2.0-6`
-  (commit `c3db732`): Verovio 6.2.0 with Fermata's layout fixes, in place
-  of `rism-digital/verovio` `version-6.2.1`. `verovio-data` bundles that
-  commit's `data/`.
+- The vendored Verovio is `imedwei/verovio` at tag `fermata-6.2.0-7`
+  (commit `1b97505`): Verovio 6.2.0 with Fermata's layout and import fixes, in
+  place of `rism-digital/verovio` `version-6.2.1`. `verovio-data` bundles
+  that commit's `data/`.
 - `verovio-sys/build.rs` reads `CARGO_CFG_TARGET_OS`, `_ENV` and `_VENDOR`
   in place of `cfg!`, which in a build script describes the host. Android
   links the NDK's `c++_static` and `c++abi`; Apple targets link `c++`.

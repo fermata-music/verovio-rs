@@ -40,8 +40,8 @@ Stated here as LGPL-3.0 asks of a modified version. Changed from
 - **The vendored Verovio is not RISM's release.** The submodule
   `crates/verovio-sys/vendor/verovio` points at
   [imedwei/verovio](https://github.com/imedwei/verovio), tag
-  `fermata-6.2.0-6` (commit `c3db732235a94a651aa4c7c87e64434b14c8da06`):
-  Verovio 6.2.0 with Fermata's layout fixes, in place of
+  `fermata-6.2.0-7` (commit `1b9750577f8367b105b50c9dbeef2bc894019432`):
+  Verovio 6.2.0 with Fermata's layout and import fixes, in place of
   `rism-digital/verovio` `version-6.2.1`. Its changes are that
   repository's history. `verovio-data` bundles the same commit's `data/`.
   `Toolkit::version()` answers `6.2.0`.

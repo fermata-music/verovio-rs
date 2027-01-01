@@ -12,10 +12,10 @@ This product bundles the following third-party code:
 ────────────────────────────────────────────────────────────────────────
 Verovio — https://www.verovio.org/
     Vendored in `crates/verovio-sys/vendor/verovio/` as a git submodule
-    of https://github.com/imedwei/verovio pinned to tag `fermata-6.2.0-6`
-    (commit c3db732235a94a651aa4c7c87e64434b14c8da06): Verovio 6.2.0,
-    RISM Digital Center, modified by Fermata (layout fixes; see that
-    repository's history).
+    of https://github.com/imedwei/verovio pinned to tag `fermata-6.2.0-7`
+    (commit 1b9750577f8367b105b50c9dbeef2bc894019432): Verovio 6.2.0,
+    RISM Digital Center, modified by Fermata (layout and import
+    fixes; see that repository's history).
     Licensed under LGPL-3.0-or-later (see COPYING.LESSER in that
     directory).
 
